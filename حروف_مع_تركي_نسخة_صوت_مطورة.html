@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>حروف مع تركي</title>
+  <style>
+    :root{
+      --bg1:#ff8a00;
+      --bg2:#1aa24a;
+      --paper:#ffffff;
+      --ink:#111;
+      --line:#cfcfcf;
+      --green:#1aa24a;
+      --orange:#ff8a00;
+      --shadow: 0 10px 30px rgba(0,0,0,.18);
+    }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial;
+      background: linear-gradient(180deg, var(--bg1), #ffb14a 25%, #ffd9a5 45%, #c6f0d3 60%, #5bd083 80%, var(--bg2));
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      color:#111;
+    }
+    .app{
+      width:min(920px, 96vw);
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(6px);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px 16px 18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .header{
+      text-align:center;
+      margin-bottom: 10px;
+    }
+    .bigTitle{
+      font-weight: 1000;
+      font-size: 22px;
+      letter-spacing: .2px;
+    }
+    .subTitle{
+      margin-top: 4px;
+      font-weight: 900;
+      opacity: .9;
+      font-size: 14px;
+    }
+
+    .top{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin: 10px 0 14px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,.08);
+      box-shadow: 0 6px 18px rgba(0,0,0,.08);
+      font-weight:900;
+      font-size: 14px;
+    }
+    .dot{
+      width:12px;height:12px;border-radius:50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(26,162,74,.18);
+    }
+
+    .score{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+    }
+    .pill{
+      background:#fff;
+      border: 1px solid rgba(0,0,0,.08);
+      box-shadow: 0 8px 18px rgba(0,0,0,.10);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 1000;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      min-width: 160px;
+      justify-content:center;
+    }
+    .miniDot{
+      width:10px;height:10px;border-radius:50%;
+      background: var(--green);
+    }
+    .miniDot.orange{ background: var(--orange); }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:center;
+      width:100%;
+    }
+    button.ctrl{
+      border:0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background:#fff;
+      font-weight:1000;
+      cursor:pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,.10);
+      border: 1px solid rgba(0,0,0,.08);
+      transition: transform .06s ease;
+    }
+    button.ctrl:active{ transform: translateY(1px); }
+
+    .boardWrap{
+      display:flex;
+      justify-content:center;
+    }
+
+    /* Hex grid */
+    .hex-grid{
+      --hexSize: 78px;
+      --gap: 10px;
+      user-select:none;
+      padding: 10px 10px 16px;
+      background: rgba(255,255,255,.65);
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,.08);
+      box-shadow: 0 12px 28px rgba(0,0,0,.12);
+    }
+    .row{
+      display:flex;
+      gap: var(--gap);
+      justify-content:center;
+      margin: 0;
+      padding: 0;
+    }
+    .row.offset{
+      transform: translateX(calc((var(--hexSize) + var(--gap)) / 2));
+    }
+
+    .hex{
+      width: var(--hexSize);
+      height: calc(var(--hexSize) * 0.92);
+      display:grid;
+      place-items:center;
+      font-size: 34px;
+      font-weight: 1000;
+      color: var(--ink);
+      background: var(--paper);
+      border: 2px solid var(--line);
+      cursor:pointer;
+      outline:none;
+      position:relative;
+      clip-path: polygon(25% 6%,75% 6%,100% 50%,75% 94%,25% 94%,0% 50%);
+      transition: transform .06s ease, box-shadow .12s ease, background .12s ease, border-color .12s ease;
+      box-shadow: 0 8px 18px rgba(0,0,0,.10);
+    }
+    .hex:active{ transform: translateY(1px); }
+
+    .hex[data-locked="1"]{
+      cursor:not-allowed;
+      opacity: 0.985;
+    }
+
+    .hex.green{
+      background: rgba(26,162,74,.22);
+      border-color: rgba(26,162,74,.65);
+      box-shadow: 0 10px 22px rgba(26,162,74,.18);
+    }
+    .hex.orange{
+      background: rgba(255,138,0,.24);
+      border-color: rgba(255,138,0,.70);
+      box-shadow: 0 10px 22px rgba(255,138,0,.18);
+    }
+
+    .hint{
+      margin-top: 10px;
+      font-size: 13px;
+      opacity: .85;
+      text-align:center;
+      font-weight:900;
+    }
+
+    /* Winner overlay */
+    .overlay{
+      position:absolute;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,0,0,.55);
+      z-index: 50;
+      padding: 18px;
+    }
+    .overlay.show{ display:flex; }
+    .modal{
+      width:min(560px, 92vw);
+      background:#fff;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      padding: 18px;
+      text-align:center;
+      border: 2px solid rgba(255,255,255,.25);
+    }
+    .modal h2{
+      margin: 6px 0 10px;
+      font-size: 22px;
+      font-weight: 1000;
+    }
+    .modal p{
+      margin: 0 0 12px;
+      font-weight: 900;
+      line-height: 1.6;
+    }
+    .modal .winnerPill{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 1000;
+      border: 1px solid rgba(0,0,0,.10);
+      background: rgba(0,0,0,.03);
+      margin-bottom: 10px;
+    }
+    .modal .winnerDot{
+      width:12px;height:12px;border-radius:50%;
+      background: var(--green);
+    }
+
+    /* Confetti */
+    .confetti{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index: 60;
+      display:none;
+    }
+    .confetti.show{ display:block; }
+    .piece{
+      position:absolute;
+      top:-20px;
+      width:10px;
+      height:16px;
+      opacity:.95;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+    @keyframes fall{
+      to{
+        transform: translateY(120vh) rotate(720deg);
+      }
+    }
+
+    @media (max-width:520px){
+      .hex-grid{ --hexSize: 62px; --gap: 8px; }
+      .hex{ font-size: 28px; }
+      .bigTitle{ font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="header">
+      <div class="bigTitle">🔥 حروف مع تركي 🔥</div>
+      <div class="subTitle">واللي مسوي الموقع: تركي والله رجالللل 🫡</div>
+    </div>
+
+    <div class="top">
+      <div class="score">
+        <div class="pill" id="greenPill">
+          <span class="miniDot"></span>
+          <span>الأخضر:</span>
+          <span id="greenScore">0</span>
+        </div>
+        <div class="pill" id="orangePill">
+          <span class="miniDot orange"></span>
+          <span>البرتقالي:</span>
+          <span id="orangeScore">0</span>
+        </div>
+        <div class="badge">
+          <span class="dot" id="turnDot"></span>
+          <span id="turnText">دور الفريق الأخضر</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl" id="switchBtn">بدّل الدور</button>
+        <button class="ctrl" id="resetBtn">إعادة</button>
+        <button class="ctrl" id="finishBtn">إنهاء + إعلان الفائز</button>
+        <button class="ctrl" id="soundBtn">الصوت: شغال 🔊</button>
+        <button class="ctrl" id="lockBtn">قفل الحروف: شغال 🔒</button>
+      </div>
+    </div>
+
+    <div class="boardWrap">
+      <div class="hex-grid" id="grid">
+        <div class="row">
+          <button class="hex" data-id="r1c1">ق</button>
+          <button class="hex" data-id="r1c2">ص</button>
+          <button class="hex" data-id="r1c3">و</button>
+          <button class="hex" data-id="r1c4">د</button>
+          <button class="hex" data-id="r1c5">ب</button>
+        </div>
+
+        <div class="row offset">
+          <button class="hex" data-id="r2c1">ج</button>
+          <button class="hex" data-id="r2c2">ي</button>
+          <button class="hex" data-id="r2c3">ض</button>
+          <button class="hex" data-id="r2c4">هـ</button>
+          <button class="hex" data-id="r2c5">ث</button>
+        </div>
+
+        <div class="row">
+          <button class="hex" data-id="r3c1">ك</button>
+          <button class="hex" data-id="r3c2">ط</button>
+          <button class="hex" data-id="r3c3">ش</button>
+          <button class="hex" data-id="r3c4">ز</button>
+          <button class="hex" data-id="r3c5">م</button>
+        </div>
+
+        <div class="row offset">
+          <button class="hex" data-id="r4c1">أ</button>
+          <button class="hex" data-id="r4c2">ر</button>
+          <button class="hex" data-id="r4c3">س</button>
+          <button class="hex" data-id="r4c4">ظ</button>
+          <button class="hex" data-id="r4c5">ث</button>
+        </div>
+
+        <div class="row">
+          <button class="hex" data-id="r5c1">ذ</button>
+          <button class="hex" data-id="r5c2">غ</button>
+          <button class="hex" data-id="r5c3">هـ</button>
+          <button class="hex" data-id="r5c4">ع</button>
+          <button class="hex" data-id="r5c5">ج</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint">
+      اضغط على الحرف ➜ يتلوّن + يزيد نقاط فريقك (نقطة لكل حرف) 🎯
+    </div>
+
+    <!-- Winner Overlay -->
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <div class="winnerPill">
+          <span class="winnerDot" id="winnerDot"></span>
+          <span id="winnerName">الفائز: ؟</span>
+        </div>
+        <h2 id="winnerTitle">مبروك!</h2>
+        <p id="winnerMsg">—</p>
+        <button class="ctrl" id="closeOverlay">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- Confetti layer -->
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+<script>
+  const TEAM_GREEN = "green";
+  const TEAM_ORANGE = "orange";
+
+  let currentTeam = TEAM_GREEN;
+  let lockColored = true;
+  let soundOn = true;
+
+  let greenScore = 0;
+  let orangeScore = 0;
+
+  const turnDot = document.getElementById("turnDot");
+  const turnText = document.getElementById("turnText");
+  const switchBtn = document.getElementById("switchBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const finishBtn = document.getElementById("finishBtn");
+  const soundBtn = document.getElementById("soundBtn");
+  const lockBtn = document.getElementById("lockBtn");
+
+  const greenScoreEl = document.getElementById("greenScore");
+  const orangeScoreEl = document.getElementById("orangeScore");
+
+  const overlay = document.getElementById("overlay");
+  const closeOverlay = document.getElementById("closeOverlay");
+  const winnerDot = document.getElementById("winnerDot");
+  const winnerName = document.getElementById("winnerName");
+  const winnerTitle = document.getElementById("winnerTitle");
+  const winnerMsg = document.getElementById("winnerMsg");
+
+  const confetti = document.getElementById("confetti");
+  const hexes = Array.from(document.querySelectorAll(".hex"));
+
+  
+  // ---------- IMPROVED SOUND SYSTEM ----------
+  let audioCtx = null;
+
+  function ensureAudio(){
+    if(!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if(audioCtx.state === "suspended"){
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, dur=0.1, type="triangle", volume=0.25){
+    if(!soundOn) return;
+    ensureAudio();
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = type;
+    osc.frequency.value = freq;
+
+    gain.gain.value = 0.0001;
+    gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur + 0.02);
+  }
+
+  function clickSound(){
+    if(currentTeam === TEAM_GREEN){
+      playTone(820, 0.08, "triangle");
+    } else {
+      playTone(480, 0.09, "sawtooth");
+    }
+  }
+
+  function switchSound(){
+    playTone(300, 0.07, "square");
+  }
+
+  function lockSound(on){
+    if(on){
+      playTone(240, 0.1, "sawtooth");
+    } else {
+      playTone(620, 0.1, "triangle");
+    }
+  }
+
+  function winSound(){
+    const notes = [660, 880, 990, 1320, 1480];
+    notes.forEach((n,i)=>{
+      setTimeout(()=> playTone(n,0.12,"triangle",0.3), i*120);
+    });
+  }
+
+  function tieSound(){
+    playTone(420,0.25,"square");
+  }
+
+  // ---------- UI ----------
+  function updateTurnUI(){
+    if(currentTeam === TEAM_GREEN){
+      turnDot.style.background = "var(--green)";
+      turnDot.style.boxShadow = "0 0 0 3px rgba(26,162,74,.18)";
+      turnText.textContent = "دور الفريق الأخضر";
+    }else{
+      turnDot.style.background = "var(--orange)";
+      turnDot.style.boxShadow = "0 0 0 3px rgba(255,138,0,.18)";
+      turnText.textContent = "دور الفريق البرتقالي";
+    }
+  }
+
+  function updateScores(){
+    greenScoreEl.textContent = greenScore;
+    orangeScoreEl.textContent = orangeScore;
+  }
+
+  function switchTurn(){
+    currentTeam = (currentTeam === TEAM_GREEN) ? TEAM_ORANGE : TEAM_GREEN;
+    updateTurnUI();
+  }
+
+  function isColored(hex){
+    return hex.classList.contains(TEAM_GREEN) || hex.classList.contains(TEAM_ORANGE);
+  }
+
+  function isLocked(hex){
+    return hex.getAttribute("data-locked") === "1";
+  }
+
+  function setLocked(hex, yes){
+    if(yes) hex.setAttribute("data-locked","1");
+    else hex.removeAttribute("data-locked");
+  }
+
+  function paint(hex, team){
+    hex.classList.remove(TEAM_GREEN, TEAM_ORANGE);
+    hex.classList.add(team);
+    if(lockColored) setLocked(hex, true);
+  }
+
+  // ---------- GAME ----------
+  function addPoint(team){
+    if(team === TEAM_GREEN) greenScore++;
+    else orangeScore++;
+    updateScores();
+  }
+
+  function onHexClick(e){
+    const hex = e.currentTarget;
+
+    if(lockColored && isColored(hex) && isLocked(hex)){
+      return;
+    }
+
+    // If recoloring is allowed, we need to handle points:
+    // - If it was uncolored: +1 for current team
+    // - If it was colored: move point from previous team to current team
+    if(isColored(hex)){
+      if(hex.classList.contains(TEAM_GREEN)){
+        greenScore = Math.max(0, greenScore - 1);
+      }else if(hex.classList.contains(TEAM_ORANGE)){
+        orangeScore = Math.max(0, orangeScore - 1);
+      }
+    }
+
+    paint(hex, currentTeam);
+    addPoint(currentTeam);
+
+    clickSound();
+    switchTurn();
+  }
+
+  hexes.forEach(hex => hex.addEventListener("click", onHexClick));
+
+  switchBtn.addEventListener("click", () => {
+    switchSound();
+    switchTurn();
+  });
+
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "الصوت: شغال 🔊" : "الصوت: مطفي 🔇";
+    if(soundOn) beep(880, 0.06);
+  });
+
+  lockBtn.addEventListener("click", () => {
+    lockColored = !lockColored;
+
+    if(lockColored){
+      hexes.forEach(hex => { if(isColored(hex)) setLocked(hex, true); });
+      lockBtn.textContent = "قفل الحروف: شغال 🔒";
+      lockSound(true);
+    }else{
+      hexes.forEach(hex => setLocked(hex, false));
+      lockBtn.textContent = "قفل الحروف: مطفي 🔓";
+      lockSound(false);
+    }
+  });
+
+  function clearConfetti(){
+    confetti.innerHTML = "";
+    confetti.classList.remove("show");
+  }
+
+  function makeConfetti(){
+    clearConfetti();
+    confetti.classList.add("show");
+
+    const count = 140;
+    for(let i=0;i<count;i++){
+      const p = document.createElement("div");
+      p.className = "piece";
+
+      // random position
+      p.style.left = Math.random()*100 + "vw";
+
+      // random size
+      const w = 6 + Math.random()*10;
+      const h = 10 + Math.random()*16;
+      p.style.width = w + "px";
+      p.style.height = h + "px";
+
+      // random color (green/orange/white)
+      const r = Math.random();
+      if(r < 0.4) p.style.background = "rgba(26,162,74,.95)";
+      else if(r < 0.8) p.style.background = "rgba(255,138,0,.95)";
+      else p.style.background = "rgba(255,255,255,.95)";
+
+      // random duration
+      const dur = 2.4 + Math.random()*1.8;
+      p.style.animationDuration = dur + "s";
+
+      // random delay
+      p.style.animationDelay = (Math.random()*0.25) + "s";
+
+      confetti.appendChild(p);
+    }
+
+    // auto stop after a bit
+    setTimeout(clearConfetti, 4200);
+  }
+
+  function showWinner(){
+    // tie
+    if(greenScore === orangeScore){
+      winnerDot.style.background = "rgba(0,0,0,.35)";
+      winnerName.textContent = "تعادل 🤝";
+      winnerTitle.textContent = "تعادل!";
+      winnerMsg.textContent = "كلكم وحوش… بس ما فيه فايز اليوم 😄";
+      overlay.classList.add("show");
+      tieSound();
+      return;
+    }
+
+    const winner = (greenScore > orangeScore) ? TEAM_GREEN : TEAM_ORANGE;
+    const loser = (winner === TEAM_GREEN) ? TEAM_ORANGE : TEAM_GREEN;
+
+    if(winner === TEAM_GREEN){
+      winnerDot.style.background = "var(--green)";
+      winnerName.textContent = "الفائز: الفريق الأخضر 🟢";
+    }else{
+      winnerDot.style.background = "var(--orange)";
+      winnerName.textContent = "الفائز: الفريق البرتقالي 🟠";
+    }
+
+    winnerTitle.textContent = "مبرووووك 🎉";
+    winnerMsg.textContent =
+      "للفايز: (حرام انك ذكي)\n" +
+      "وللخسران: (والله انك سبك ولا تفقه في المعلومات شي)";
+
+    overlay.classList.add("show");
+    makeConfetti();
+    winSound();
+  }
+
+  finishBtn.addEventListener("click", showWinner);
+
+  closeOverlay.addEventListener("click", () => {
+    overlay.classList.remove("show");
+    clearConfetti();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    hexes.forEach(hex => {
+      hex.classList.remove(TEAM_GREEN, TEAM_ORANGE);
+      setLocked(hex, false);
+    });
+
+    greenScore = 0;
+    orangeScore = 0;
+    updateScores();
+
+    currentTeam = TEAM_GREEN;
+    lockColored = true;
+    soundOn = true;
+
+    soundBtn.textContent = "الصوت: شغال 🔊";
+    lockBtn.textContent = "قفل الحروف: شغال 🔒";
+
+    overlay.classList.remove("show");
+    clearConfetti();
+
+    updateTurnUI();
+    beep(880, 0.06);
+  });
+
+  updateTurnUI();
+  updateScores();
+</script>
+</body>
+</html>
